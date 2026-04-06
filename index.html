@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PriceWise - Unit Price Comparator | Find the Best Deal Instantly</title>
+<meta name="description" content="Compare unit prices side by side. Find the best grocery deal instantly. Compare 2-10 products by price per ounce, pound, count, or any unit. Free, fast, mobile-friendly.">
+<meta name="keywords" content="unit price calculator, price per ounce, grocery price comparison, best deal calculator, cost per unit, bulk vs regular price">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-2: #232737;
+  --surface-3: #2c3044;
+  --border: #353a50;
+  --text: #e8eaf0;
+  --text-dim: #8b90a5;
+  --text-faint: #5d6178;
+  --accent: #4f8cff;
+  --accent-hover: #6ba0ff;
+  --green: #34d399;
+  --green-bg: rgba(52, 211, 153, 0.1);
+  --green-border: rgba(52, 211, 153, 0.3);
+  --red: #f87171;
+  --red-bg: rgba(248, 113, 113, 0.08);
+  --yellow: #fbbf24;
+  --yellow-bg: rgba(251, 191, 36, 0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+/* --- HEADER --- */
+.header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.logo {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.logo span { color: var(--accent); }
+
+.tagline {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* --- MAIN CONTAINER --- */
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 1rem 6rem;
+}
+
+/* --- UNIT SELECTOR --- */
+.unit-section {
+  margin-bottom: 1.25rem;
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+
+.unit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.unit-btn {
+  padding: 0.45rem 0.85rem;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.unit-btn:hover { border-color: var(--accent); color: var(--text); }
+.unit-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.custom-unit-row {
+  display: none;
+  margin-top: 0.5rem;
+}
+
+.custom-unit-row.show { display: flex; gap: 0.5rem; }
+
+.custom-unit-input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.custom-unit-input:focus { border-color: var(--accent); }
+
+/* --- ITEM CARDS --- */
+.items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.item-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  position: relative;
+  transition: all 0.25s ease;
+}
+
+.item-card.best-deal {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+}
+
+.item-card.worst-deal {
+  border-color: rgba(248, 113, 113, 0.15);
+  background: var(--red-bg);
+}
+
+.item-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.item-number {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.remove-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text-faint);
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.remove-btn:hover { background: var(--red); color: #fff; }
+
+.item-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.input-group { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.input-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.item-input {
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 500;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s ease;
+  -webkit-appearance: none;
+}
+
+.item-input:focus { border-color: var(--accent); }
+.item-input::placeholder { color: var(--text-faint); font-weight: 400; }
+
+.item-name-input {
+  grid-column: 1 / -1;
+}
+
+.item-name-input .item-input {
+  font-size: 0.9rem;
+}
+
+/* --- RESULT BADGE --- */
+.result-badge {
+  display: none;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.result-badge.show { display: block; }
+
+.result-badge.best {
+  background: rgba(52, 211, 153, 0.15);
+  color: var(--green);
+}
+
+.result-badge.worst {
+  background: rgba(248, 113, 113, 0.1);
+  color: var(--red);
+}
+
+.result-badge.mid {
+  background: var(--yellow-bg);
+  color: var(--yellow);
+}
+
+.unit-price-display {
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.savings-text {
+  font-weight: 400;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+/* --- ADD ITEM BUTTON --- */
+.add-btn {
+  width: 100%;
+  padding: 0.85rem;
+  border: 2px dashed var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  margin-bottom: 1.25rem;
+}
+
+.add-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(79, 140, 255, 0.05);
+}
+
+/* --- SUMMARY BAR --- */
+.summary {
+  display: none;
+  background: var(--surface);
+  border: 1.5px solid var(--green-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.summary.show { display: block; }
+
+.summary-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  margin-bottom: 0.5rem;
+}
+
+.summary-winner {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.summary-detail {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.summary-detail strong {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* --- ACTIONS --- */
+.actions-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 0.7rem;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-btn:hover { border-color: var(--accent); color: var(--text); }
+
+/* --- SAVED COMPARISONS --- */
+.saved-section {
+  margin-top: 2rem;
+}
+
+.saved-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.saved-item:hover { border-color: var(--accent); }
+
+.saved-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved-item-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-item-meta {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  margin-top: 0.1rem;
+}
+
+.saved-item-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: 0.75rem;
+}
+
+.saved-delete {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text-faint);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.saved-delete:hover { background: var(--red); color: #fff; }
+
+.empty-saved {
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+}
+
+/* --- HOW TO USE --- */
+.how-section {
+  margin-top: 2.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+}
+
+.how-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+
+.how-steps {
+  list-style: none;
+  counter-reset: steps;
+}
+
+.how-steps li {
+  counter-increment: steps;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  padding: 0.35rem 0;
+  padding-left: 1.75rem;
+  position: relative;
+}
+
+.how-steps li::before {
+  content: counter(steps);
+  position: absolute;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--surface-2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--accent);
+  top: 0.35rem;
+  text-align: center;
+  line-height: 1.25rem;
+}
+
+/* --- SEO FOOTER --- */
+.seo-footer {
+  margin-top: 3rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+.seo-footer p {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 400px) {
+  .header { padding: 1.5rem 0.75rem 0.75rem; }
+  .container { padding: 0 0.75rem 5rem; }
+  .item-card { padding: 0.85rem; }
+  .logo { font-size: 1.5rem; }
+}
+
+@media (min-width: 768px) {
+  .header { padding: 3rem 1rem 1.5rem; }
+  .logo { font-size: 2rem; }
+}
+
+/* --- ANIMATIONS --- */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.item-card { animation: slideIn 0.25s ease; }
+
+/* --- Toast notification --- */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  z-index: 999;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Price<span>Wise</span></div>
+  <p class="tagline">Compare unit prices. Find the best deal instantly.</p>
+</header>
+
+<main class="container">
+
+  <!-- Unit Selector -->
+  <div class="unit-section">
+    <div class="section-label">Comparing by</div>
+    <div class="unit-grid">
+      <button class="unit-btn active" data-unit="oz">oz</button>
+      <button class="unit-btn" data-unit="lb">lb</button>
+      <button class="unit-btn" data-unit="g">g</button>
+      <button class="unit-btn" data-unit="kg">kg</button>
+      <button class="unit-btn" data-unit="ml">mL</button>
+      <button class="unit-btn" data-unit="L">L</button>
+      <button class="unit-btn" data-unit="fl oz">fl oz</button>
+      <button class="unit-btn" data-unit="gal">gal</button>
+      <button class="unit-btn" data-unit="ct">count</button>
+      <button class="unit-btn" data-unit="sq ft">sq ft</button>
+      <button class="unit-btn" data-unit="custom">Custom</button>
+    </div>
+    <div class="custom-unit-row" id="customUnitRow">
+      <input type="text" class="custom-unit-input" id="customUnitInput" placeholder="Enter unit name (e.g., sheets, loads, pods)" maxlength="20">
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary" id="summary">
+    <div class="summary-title">Best Deal</div>
+    <div class="summary-winner" id="summaryWinner">--</div>
+    <div class="summary-detail" id="summaryDetail"></div>
+  </div>
+
+  <!-- Item Cards -->
+  <div class="items-list" id="itemsList"></div>
+
+  <!-- Add Item -->
+  <button class="add-btn" id="addBtn">+ Add Another Item</button>
+
+  <!-- Actions -->
+  <div class="actions-row">
+    <button class="action-btn" id="saveBtn">Save Comparison</button>
+    <button class="action-btn" id="clearBtn">Clear All</button>
+    <button class="action-btn" id="shareBtn">Copy Results</button>
+  </div>
+
+  <!-- Saved Comparisons -->
+  <div class="saved-section">
+    <div class="saved-title">Saved Comparisons</div>
+    <div class="saved-list" id="savedList">
+      <div class="empty-saved">No saved comparisons yet</div>
+    </div>
+  </div>
+
+  <!-- How to Use -->
+  <div class="how-section">
+    <div class="how-title">How to use PriceWise</div>
+    <ol class="how-steps">
+      <li>Pick the unit you are comparing (ounces, pounds, count, etc.)</li>
+      <li>Enter the price and quantity for each product</li>
+      <li>Add more items with the button below the cards</li>
+      <li>The best deal highlights in green automatically</li>
+      <li>Save comparisons to revisit them on future shopping trips</li>
+    </ol>
+  </div>
+
+  <footer class="seo-footer">
+    <p>PriceWise is a free unit price calculator for comparing grocery deals, bulk prices, and cost per unit across multiple products. Works offline, saves your comparisons locally, and never collects your data. Built for quick use in the store on your phone.</p>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // --- STATE ---
+  let currentUnit = 'oz';
+  let customUnit = '';
+  let items = [];
+  let nextId = 1;
+
+  const STORAGE_KEY = 'pricewise_saved';
+
+  // --- DOM REFS ---
+  const itemsList = document.getElementById('itemsList');
+  const addBtn = document.getElementById('addBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const summary = document.getElementById('summary');
+  const summaryWinner = document.getElementById('summaryWinner');
+  const summaryDetail = document.getElementById('summaryDetail');
+  const savedList = document.getElementById('savedList');
+  const customUnitRow = document.getElementById('customUnitRow');
+  const customUnitInput = document.getElementById('customUnitInput');
+  const toast = document.getElementById('toast');
+
+  // --- INIT ---
+  function init() {
+    addItem();
+    addItem();
+    renderSaved();
+    bindGlobalEvents();
+  }
+
+  // --- UNIT SELECTION ---
+  function bindGlobalEvents() {
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const unit = btn.dataset.unit;
+        if (unit === 'custom') {
+          customUnitRow.classList.add('show');
+          customUnitInput.focus();
+          currentUnit = customUnit || 'unit';
+        } else {
+          customUnitRow.classList.remove('show');
+          currentUnit = unit;
+        }
+        recalculate();
+      });
+    });
+
+    customUnitInput.addEventListener('input', () => {
+      customUnit = customUnitInput.value.trim() || 'unit';
+      currentUnit = customUnit;
+      recalculate();
+    });
+
+    addBtn.addEventListener('click', () => addItem());
+    saveBtn.addEventListener('click', saveComparison);
+    clearBtn.addEventListener('click', clearAll);
+    shareBtn.addEventListener('click', copyResults);
+  }
+
+  // --- ITEM MANAGEMENT ---
+  function addItem() {
+    const id = nextId++;
+    items.push({ id, name: '', price: '', quantity: '' });
+    renderItems();
+    // Focus the price input of the new item
+    const newCard = document.querySelector(`[data-id="${id}"]`);
+    if (newCard) {
+      const priceInput = newCard.querySelector('.price-input');
+      if (priceInput && items.length > 2) priceInput.focus();
+    }
+  }
+
+  function removeItem(id) {
+    if (items.length <= 2) {
+      showToast('Need at least 2 items to compare');
+      return;
+    }
+    items = items.filter(i => i.id !== id);
+    renderItems();
+    recalculate();
+  }
+
+  function renderItems() {
+    itemsList.innerHTML = '';
+    items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.dataset.id = item.id;
+      card.innerHTML = `
+        <div class="item-card-header">
+          <span class="item-number">Item ${idx + 1}</span>
+          <button class="remove-btn" aria-label="Remove item">&times;</button>
+        </div>
+        <div class="item-inputs">
+          <div class="input-group item-name-input">
+            <label class="input-label">Name (optional)</label>
+            <input type="text" class="item-input name-input" placeholder="e.g., Brand X 32oz" value="${escHtml(item.name)}" maxlength="50">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Total Price ($)</label>
+            <input type="number" class="item-input price-input" placeholder="0.00" inputmode="decimal" step="0.01" min="0" value="${item.price}">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Quantity (${escHtml(getDisplayUnit())})</label>
+            <input type="number" class="item-input qty-input" placeholder="0" inputmode="decimal" step="any" min="0" value="${item.quantity}">
+          </div>
+        </div>
+        <div class="result-badge" id="badge-${item.id}"></div>
+      `;
+
+      // Bind events
+      card.querySelector('.remove-btn').addEventListener('click', () => removeItem(item.id));
+      card.querySelector('.name-input').addEventListener('input', (e) => {
+        item.name = e.target.value;
+      });
+      card.querySelector('.price-input').addEventListener('input', (e) => {
+        item.price = e.target.value;
+        recalculate();
+      });
+      card.querySelector('.qty-input').addEventListener('input', (e) => {
+        item.quantity = e.target.value;
+        recalculate();
+      });
+
+      itemsList.appendChild(card);
+    });
+  }
+
+  // --- CALCULATION ---
+  function recalculate() {
+    const results = [];
+
+    items.forEach(item => {
+      const price = parseFloat(item.price);
+      const qty = parseFloat(item.quantity);
+      const card = document.querySelector(`[data-id="${item.id}"]`);
+      const badge = document.getElementById(`badge-${item.id}`);
+
+      if (!card || !badge) return;
+
+      card.classList.remove('best-deal', 'worst-deal');
+      badge.classList.remove('show', 'best', 'worst', 'mid');
+      badge.innerHTML = '';
+
+      if (price > 0 && qty > 0) {
+        const unitPrice = price / qty;
+        results.push({ id: item.id, unitPrice, name: item.name, price, qty });
+      }
+    });
+
+    // Need at least 2 valid results
+    if (results.length < 2) {
+      summary.classList.remove('show');
+      return;
+    }
+
+    results.sort((a, b) => a.unitPrice - b.unitPrice);
+    const best = results[0];
+    const worst = results[results.length - 1];
+    const savingsVsWorst = ((1 - best.unitPrice / worst.unitPrice) * 100);
+
+    results.forEach((r, idx) => {
+      const card = document.querySelector(`[data-id="${r.id}"]`);
+      const badge = document.getElementById(`badge-${r.id}`);
+      if (!card || !badge) return;
+
+      const unitPriceStr = formatPrice(r.unitPrice);
+      const unit = getDisplayUnit();
+
+      if (idx === 0) {
+        card.classList.add('best-deal');
+        badge.classList.add('show', 'best');
+        badge.innerHTML = `
+          <span class="unit-price-display">$${unitPriceStr} / ${escHtml(unit)}</span>
+          <span class="savings-text">BEST DEAL${results.length > 2 ? ` | Save ${savingsVsWorst.toFixed(0)}% vs most expensive` : ` | ${savingsVsWorst.toFixed(0)}% cheaper`}</span>
+        `;
+      } else if (idx === results.length - 1) {
+        card.classList.add('worst-deal');
+        badge.classList.add('show', 'worst');
+        const extraCost = ((r.unitPrice - best.unitPrice) / best.unitPrice * 100).toFixed(0);
+        badge.innerHTML = `
+          <span class="unit-price-display">$${unitPriceStr} / ${escHtml(unit)}</span>
+          <span class="savings-text">MOST EXPENSIVE | ${extraCost}% more than best deal</span>
+        `;
+      } else {
+        badge.classList.add('show', 'mid');
+        const extraCost = ((r.unitPrice - best.unitPrice) / best.unitPrice * 100).toFixed(0);
+        badge.innerHTML = `
+          <span class="unit-price-display">$${unitPriceStr} / ${escHtml(unit)}</span>
+          <span class="savings-text">${extraCost}% more than best deal</span>
+        `;
+      }
+    });
+
+    // Summary
+    summary.classList.add('show');
+    const winnerName = best.name || `Item ${items.findIndex(i => i.id === best.id) + 1}`;
+    summaryWinner.textContent = winnerName;
+    summaryDetail.innerHTML = `<strong>$${formatPrice(best.unitPrice)}</strong> per ${escHtml(getDisplayUnit())} | saves <strong>${savingsVsWorst.toFixed(0)}%</strong> vs the most expensive option`;
+  }
+
+  // --- SAVE / LOAD ---
+  function saveComparison() {
+    const validItems = items.filter(i => parseFloat(i.price) > 0 && parseFloat(i.quantity) > 0);
+    if (validItems.length < 2) {
+      showToast('Add at least 2 items with prices to save');
+      return;
+    }
+
+    const saved = getSaved();
+    const comparison = {
+      id: Date.now(),
+      unit: currentUnit,
+      items: items.map(i => ({ name: i.name, price: i.price, quantity: i.quantity })),
+      date: new Date().toLocaleDateString()
+    };
+
+    // Generate a name from items
+    const names = items.filter(i => i.name).map(i => i.name);
+    comparison.label = names.length > 0 ? names.slice(0, 2).join(' vs ') : `Comparison (${getDisplayUnit()})`;
+
+    saved.unshift(comparison);
+    if (saved.length > 20) saved.pop(); // Keep max 20
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    renderSaved();
+    showToast('Comparison saved');
+  }
+
+  function loadComparison(id) {
+    const saved = getSaved();
+    const comp = saved.find(s => s.id === id);
+    if (!comp) return;
+
+    // Set unit
+    currentUnit = comp.unit;
+    document.querySelectorAll('.unit-btn').forEach(b => {
+      b.classList.remove('active');
+      if (b.dataset.unit === currentUnit) b.classList.add('active');
+    });
+
+    // Check if it's a custom unit
+    const standardUnits = ['oz','lb','g','kg','ml','L','fl oz','gal','ct','sq ft'];
+    if (!standardUnits.includes(currentUnit)) {
+      document.querySelector('[data-unit="custom"]').classList.add('active');
+      customUnitRow.classList.add('show');
+      customUnitInput.value = currentUnit;
+      customUnit = currentUnit;
+    } else {
+      customUnitRow.classList.remove('show');
+    }
+
+    // Load items
+    items = [];
+    nextId = 1;
+    comp.items.forEach(ci => {
+      items.push({ id: nextId++, name: ci.name, price: ci.price, quantity: ci.quantity });
+    });
+    renderItems();
+    recalculate();
+    showToast('Comparison loaded');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteSaved(id) {
+    let saved = getSaved();
+    saved = saved.filter(s => s.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    renderSaved();
+    showToast('Comparison deleted');
+  }
+
+  function getSaved() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch { return []; }
+  }
+
+  function renderSaved() {
+    const saved = getSaved();
+    if (saved.length === 0) {
+      savedList.innerHTML = '<div class="empty-saved">No saved comparisons yet</div>';
+      return;
+    }
+
+    savedList.innerHTML = '';
+    saved.forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'saved-item';
+      div.innerHTML = `
+        <div class="saved-item-info">
+          <div class="saved-item-name">${escHtml(s.label)}</div>
+          <div class="saved-item-meta">${s.items.length} items | ${escHtml(s.unit)} | ${s.date}</div>
+        </div>
+        <div class="saved-item-actions">
+          <button class="saved-delete" aria-label="Delete">&times;</button>
+        </div>
+      `;
+      div.querySelector('.saved-item-info').addEventListener('click', () => loadComparison(s.id));
+      div.querySelector('.saved-delete').addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteSaved(s.id);
+      });
+      savedList.appendChild(div);
+    });
+  }
+
+  // --- CLEAR ---
+  function clearAll() {
+    items = [];
+    nextId = 1;
+    addItem();
+    addItem();
+    summary.classList.remove('show');
+    showToast('Cleared');
+  }
+
+  // --- COPY RESULTS ---
+  function copyResults() {
+    const validItems = items.filter(i => parseFloat(i.price) > 0 && parseFloat(i.quantity) > 0);
+    if (validItems.length < 2) {
+      showToast('Add at least 2 items to copy results');
+      return;
+    }
+
+    const unit = getDisplayUnit();
+    let text = `PriceWise Comparison (per ${unit}):\n\n`;
+
+    const results = validItems.map(item => {
+      const price = parseFloat(item.price);
+      const qty = parseFloat(item.quantity);
+      return { name: item.name || 'Unnamed', unitPrice: price / qty, price, qty };
+    }).sort((a, b) => a.unitPrice - b.unitPrice);
+
+    results.forEach((r, idx) => {
+      const marker = idx === 0 ? ' [BEST DEAL]' : '';
+      text += `${r.name}: $${formatPrice(r.unitPrice)}/${unit}${marker}\n`;
+      text += `  Price: $${r.price.toFixed(2)} for ${r.qty} ${unit}\n\n`;
+    });
+
+    const savings = ((1 - results[0].unitPrice / results[results.length - 1].unitPrice) * 100).toFixed(0);
+    text += `Best deal saves ${savings}% vs most expensive option.`;
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('Results copied to clipboard'));
+    } else {
+      showToast('Could not copy to clipboard');
+    }
+  }
+
+  // --- HELPERS ---
+  function getDisplayUnit() {
+    if (currentUnit === 'custom') return customUnit || 'unit';
+    return currentUnit;
+  }
+
+  function formatPrice(num) {
+    if (num >= 1) return num.toFixed(2);
+    if (num >= 0.01) return num.toFixed(3);
+    return num.toFixed(4);
+  }
+
+  function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // --- START ---
+  init();
+})();
+</script>
+</body>
+</html>
